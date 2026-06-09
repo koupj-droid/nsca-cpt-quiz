@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSCA-CPT 問題集</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; min-height: 100vh; }
+  header { background: #2b6cb0; color: white; padding: 16px 20px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+  main { max-width: 600px; margin: 0 auto; padding: 16px; }
+  .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  #home h2 { font-size: 16px; color: #4a5568; margin-bottom: 12px; }
+  .stats-row { display: flex; gap: 12px; margin-bottom: 20px; }
+  .stat-box { flex: 1; background: #ebf8ff; border-radius: 10px; padding: 14px; text-align: center; }
+  .stat-box .num { font-size: 28px; font-weight: 700; color: #2b6cb0; }
+  .stat-box .label { font-size: 11px; color: #718096; margin-top: 2px; }
+  .category-list { display: flex; flex-direction: column; gap: 10px; }
+  .cat-btn { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 10px; background: white; cursor: pointer; transition: all 0.2s; text-align: left; width: 100%; }
+  .cat-btn:hover { border-color: #2b6cb0; background: #ebf8ff; }
+  .cat-btn .cat-info { display: flex; flex-direction: column; gap: 2px; }
+  .cat-btn .cat-name { font-size: 14px; font-weight: 600; color: #2d3748; }
+  .cat-btn .cat-sub { font-size: 11px; color: #718096; }
+  .cat-btn .cat-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .cat-btn .cat-count { font-size: 12px; color: #4a5568; background: #e2e8f0; padding: 3px 8px; border-radius: 20px; }
+  .btn-row { display: flex; gap: 10px; margin-top: 8px; }
+  .btn-all { flex: 1; padding: 14px; background: #2b6cb0; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-all:hover { background: #2c5282; }
+  .btn-weak { flex: 1; padding: 14px; background: #e53e3e; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-weak:hover { background: #c53030; }
+  .btn-weak:disabled { background: #feb2b2; cursor: not-allowed; }
+  .weak-count { font-size: 12px; color: #718096; text-align: center; margin-top: 6px; }
+  /* 週間学習時間 */
+  .week-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .week-total { font-size: 13px; color: #2b6cb0; font-weight: 600; }
+  .week-bars { display: flex; gap: 6px; align-items: flex-end; height: 80px; }
+  .day-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .day-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; }
+  .day-bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.4s; min-height: 3px; }
+  .day-bar.today { background: #2b6cb0; }
+  .day-bar.past { background: #bee3f8; }
+  .day-bar.future { background: #e2e8f0; }
+  .day-min { font-size: 9px; color: #718096; }
+  .day-label { font-size: 11px; font-weight: 600; }
+  .day-label.today { color: #2b6cb0; }
+  .day-label.past { color: #4a5568; }
+  .day-label.future { color: #cbd5e0; }
+  .streak-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #4a5568; }
+  .streak-num { font-size: 18px; font-weight: 700; color: #2b6cb0; }
+  /* 今日のタスク */
+  .task-card { background: linear-gradient(135deg, #2b6cb0 0%, #4299e1 100%); border-radius: 14px; padding: 20px; margin-bottom: 16px; color: white; box-shadow: 0 4px 12px rgba(43,108,176,0.3); }
+  .task-card.done { background: linear-gradient(135deg, #38a169 0%, #68d391 100%); box-shadow: 0 4px 12px rgba(56,161,105,0.3); }
+  .task-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .task-label { font-size: 11px; font-weight: 700; opacity: 0.85; letter-spacing: 0.5px; }
+  .task-attempts { display: flex; gap: 5px; align-items: center; }
+  .attempt-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.35); }
+  .attempt-dot.done { background: white; }
+  .task-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .task-sub { font-size: 12px; opacity: 0.85; margin-bottom: 12px; }
+  /* カテゴリ選択 */
+  .task-cat-select { margin-bottom: 14px; }
+  .task-cat-select label { font-size: 11px; opacity: 0.85; display: block; margin-bottom: 6px; font-weight: 600; }
+  .task-cat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat-chip { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.2); color: white; border: 1.5px solid rgba(255,255,255,0.3); cursor: pointer; transition: all 0.15s; }
+  .cat-chip.selected { background: white; color: #2b6cb0; border-color: white; }
+  .task-card.done .cat-chip.selected { color: #38a169; }
+  .btn-task { width: 100%; padding: 13px; background: white; color: #2b6cb0; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
+  .btn-task:hover { opacity: 0.9; }
+  .btn-task:disabled { opacity: 0.5; cursor: not-allowed; }
+  .task-card.done .btn-task { color: #38a169; }
+  .task-history { margin-top: 10px; display: flex; gap: 8px; }
+  .task-hist-item { flex: 1; background: rgba(255,255,255,0.15); border-radius: 8px; padding: 6px 8px; text-align: center; font-size: 11px; }
+  .task-hist-item .h-score { font-size: 14px; font-weight: 700; }
+  .task-hist-item .h-label { opacity: 0.8; margin-top: 2px; }
+  /* タイマー */
+  .timer-bar-wrap { background: rgba(255,255,255,0.2); border-radius: 4px; height: 5px; margin-bottom: 14px; overflow: hidden; }
+  .timer-bar { height: 100%; background: white; border-radius: 4px; transition: width 1s linear; }
+  .timer-text { font-size: 13px; font-weight: 600; text-align: right; margin-top: 4px; opacity: 0.9; display: none; }
+  .timer-text.show { display: block; }
+  #quiz { display: none; }
+  .quiz-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .btn-back { background: none; border: none; cursor: pointer; font-size: 22px; color: #2b6cb0; padding: 4px; }
+  .quiz-title { font-size: 14px; font-weight: 600; color: #4a5568; }
+  .progress-bar { height: 6px; background: #e2e8f0; border-radius: 3px; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: #2b6cb0; border-radius: 3px; transition: width 0.3s; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; margin-bottom: 6px; }
+  .badge-blue { background: #bee3f8; color: #2b6cb0; }
+  .badge-red { background: #fed7d7; color: #c53030; }
+  .q-num { font-size: 13px; font-weight: 600; color: #2b6cb0; margin-bottom: 10px; }
+  .q-text { font-size: 15px; line-height: 1.6; color: #2d3748; margin-bottom: 20px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice { padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 10px; background: white; cursor: pointer; font-size: 14px; line-height: 1.4; color: #2d3748; transition: all 0.15s; text-align: left; width: 100%; }
+  .choice:hover { border-color: #90cdf4; background: #ebf8ff; }
+  .choice.correct { border-color: #38a169; background: #f0fff4; color: #276749; font-weight: 600; }
+  .choice.wrong { border-color: #e53e3e; background: #fff5f5; color: #c53030; }
+  .choice.disabled { cursor: default; }
+  .explanation { margin-top: 16px; padding: 14px; background: #fffff0; border-left: 4px solid #d69e2e; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.6; color: #744210; display: none; }
+  .explanation.show { display: block; }
+  .explanation strong { display: block; margin-bottom: 4px; color: #5f370e; }
+  .btn-next { width: 100%; margin-top: 16px; padding: 14px; background: #2b6cb0; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; display: none; }
+  .btn-next.show { display: block; }
+  #result { display: none; text-align: center; }
+  .result-circle { width: 120px; height: 120px; border-radius: 50%; background: #ebf8ff; border: 6px solid #2b6cb0; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 20px; }
+  .result-circle .pct { font-size: 32px; font-weight: 700; color: #2b6cb0; }
+  .result-circle .label { font-size: 11px; color: #718096; }
+  .result-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .result-sub { font-size: 13px; color: #718096; margin-bottom: 24px; }
+  .result-breakdown { text-align: left; margin-bottom: 20px; }
+  .result-breakdown h3 { font-size: 13px; color: #718096; margin-bottom: 10px; font-weight: 600; }
+  .breakdown-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+  .breakdown-row .bd-name { flex: 1; color: #4a5568; font-size: 12px; }
+  .breakdown-bar { flex: 2; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+  .breakdown-bar-fill { height: 100%; background: #2b6cb0; border-radius: 4px; }
+  .breakdown-row .bd-pct { width: 36px; text-align: right; color: #2b6cb0; font-weight: 600; font-size: 12px; }
+  .btn-retry { width: 100%; padding: 14px; background: #2b6cb0; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+  .btn-home2 { width: 100%; padding: 14px; background: white; color: #2b6cb0; border: 2px solid #2b6cb0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NSCA-CPT 問題集</h1>
+  <p>試験頻出テーマ集中対策</p>
+</header>
+<main>
+  <div id="home">
+    <div class="card">
+      <h2>学習進捗</h2>
+      <div class="stats-row">
+        <div class="stat-box"><div class="num" id="total-answered">0</div><div class="label">回答済み</div></div>
+        <div class="stat-box"><div class="num" id="total-correct">0</div><div class="label">正解</div></div>
+        <div class="stat-box"><div class="num" id="total-pct">-%</div><div class="label">正答率</div></div>
+      </div>
+    </div>
+    <div class="task-card" id="task-card">
+      <div class="task-top">
+        <span class="task-label">TODAY'S TASK</span>
+        <div class="task-attempts" id="task-attempts"></div>
+      </div>
+      <div class="task-title" id="task-title">今日の5問チャレンジ</div>
+      <div class="task-sub" id="task-sub">1日3回まで・毎回5問で知識を定着させよう</div>
+      <div class="task-cat-select" id="task-cat-select">
+        <label>カテゴリを選ぶ</label>
+        <div class="task-cat-chips" id="task-cat-chips"></div>
+      </div>
+      <div class="timer-bar-wrap" id="timer-bar-wrap" style="display:none">
+        <div class="timer-bar" id="timer-bar" style="width:100%"></div>
+      </div>
+      <button class="btn-task" id="btn-task" onclick="startDailyTask()">今日のタスクを始める →</button>
+      <div class="task-history" id="task-history" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <div class="week-header">
+        <h2>今週の学習時間</h2>
+        <span class="week-total" id="week-total"></span>
+      </div>
+      <div class="week-bars" id="week-bars"></div>
+      <div class="streak-row">
+        <span>🔥 連続学習</span>
+        <span class="streak-num" id="streak-num">0</span>
+        <span>日</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:14px">カテゴリ別</h2>
+      <div class="category-list" id="cat-list"></div>
+      <div class="btn-row">
+        <button class="btn-all" onclick="startQuiz('all')">全問ランダム</button>
+        <button class="btn-weak" id="btn-weak" onclick="startWeakQuiz()">苦手問題</button>
+      </div>
+      <div class="weak-count" id="weak-count"></div>
+    </div>
+  </div>
+
+  <div id="quiz">
+    <div class="card">
+      <div class="quiz-header">
+        <button class="btn-back" onclick="goHome()">←</button>
+        <span class="quiz-title" id="quiz-cat-name"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div><span class="badge" id="q-badge"></span></div>
+      <div class="q-num" id="q-num"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="choices" id="choices"></div>
+      <div class="explanation" id="explanation"><strong>解説</strong><span id="explanation-text"></span></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">次の問題 →</button>
+    </div>
+  </div>
+
+  <div id="result">
+    <div class="card">
+      <div class="result-circle">
+        <div class="pct" id="res-pct"></div>
+        <div class="label">正答率</div>
+      </div>
+      <div class="result-title" id="res-title"></div>
+      <div class="result-sub" id="res-sub"></div>
+      <div class="result-breakdown">
+        <h3>カテゴリ別成績</h3>
+        <div id="breakdown-list"></div>
+      </div>
+      <button class="btn-retry" onclick="retryQuiz()">もう一度挑戦</button>
+      <button class="btn-home2" onclick="goHome()">ホームへ戻る</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const QUESTIONS = [
+  // ===== エクササイズサイエンス =====
+  { id:0, category:"エクササイズサイエンス", text:"骨格筋の収縮様式のうち、筋が短縮しながら力を発揮するものはどれか？", choices:["等尺性収縮（アイソメトリック）","短縮性収縮（コンセントリック）","伸張性収縮（エキセントリック）","等速性収縮（アイソキネティック）"], answer:1, explanation:"コンセントリック収縮は筋が短縮しながら張力を発生させる。例：ダンベルカールで肘を曲げる動作。" },
+  { id:1, category:"エクササイズサイエンス", text:"最大酸素摂取量（VO₂max）を最も正確に表す定義はどれか？", choices:["安静時に消費できる酸素量の最大値","1分間に体が摂取・利用できる酸素量の最大値","運動中に心臓が送り出せる血液量の最大値","肺が1回で取り込める酸素量の最大値"], answer:1, explanation:"VO₂maxは有酸素性作業能力の指標で、運動中に体全体が消費できる酸素量の最大値（ml/kg/min）を表す。" },
+  { id:2, category:"エクササイズサイエンス", text:"速筋線維（タイプⅡ）の特徴として正しいものはどれか？", choices:["持久力が高く疲労しにくい","ミトコンドリアが多く有酸素性代謝が主体","収縮速度が速く高い力を発揮できるが疲労しやすい","毛細血管密度が高い"], answer:2, explanation:"タイプⅡ（速筋）線維は収縮速度が速く大きな力を発揮できるが、無酸素性代謝が主体で疲労しやすい。" },
+  { id:3, category:"エクササイズサイエンス", text:"筋力トレーニングにより筋断面積が増大する現象を何というか？", choices:["筋萎縮（アトロフィー）","筋肥大（ハイパートロフィー）","筋過形成（ハイパープラジア）","筋線維転換"], answer:1, explanation:"筋肥大（Hypertrophy）は筋線維の横断面積増大を指す。これが筋力向上と筋量増加の主なメカニズムである。" },
+  { id:4, category:"エクササイズサイエンス", text:"ATP-PCrシステム（ホスファゲン系）が主なエネルギー供給源として機能する運動時間はどれか？", choices:["0〜10秒程度","30秒〜2分程度","2〜10分程度","10分以上"], answer:0, explanation:"ATP-PCrシステムは約10秒以内の短時間・高強度運動（例：100mダッシュ）を支える即時無酸素性エネルギー供給系。" },
+  { id:5, category:"エクササイズサイエンス", text:"サルコメアを構成する主なタンパク質の組み合わせはどれか？", choices:["コラーゲンとエラスチン","アクチンとミオシン","トロポニンとトロポミオシンのみ","アルブミンとグロブリン"], answer:1, explanation:"サルコメアはアクチン（細いフィラメント）とミオシン（太いフィラメント）で構成される。これらの滑り運動が筋収縮を生む。" },
+  { id:6, category:"エクササイズサイエンス", text:"運動後過剰酸素消費（EPOC）が大きくなる運動の特徴はどれか？", choices:["低強度の有酸素運動","高強度・無酸素性運動","ゆっくりとしたストレッチ","低心拍での長時間ウォーク"], answer:1, explanation:"EPOCは高強度・無酸素性運動後に大きくなる。乳酸の代謝、体温回復、ホルモン正常化のために余分な酸素が消費される。" },
+  { id:7, category:"エクササイズサイエンス", text:"解糖系（乳酸系）が主なエネルギー供給源として機能する運動時間はどれか？", choices:["0〜10秒","10秒〜2分","10〜30分","1時間以上"], answer:1, explanation:"解糖系（乳酸系）は10秒〜約2分の中強度〜高強度運動のエネルギー供給を担う。乳酸が副産物として生成される。" },
+  { id:8, category:"エクササイズサイエンス", text:"心拍出量（CO）の計算式として正しいものはどれか？", choices:["CO = 心拍数 × 一回拍出量","CO = 最大心拍数 - 安静時心拍数","CO = 収縮期血圧 - 拡張期血圧","CO = VO₂max ÷ 心拍数"], answer:0, explanation:"心拍出量（Cardiac Output）= 心拍数（HR）× 一回拍出量（SV）。安静時は約5 L/min、最大運動時は20〜25 L/min以上になる。" },
+  { id:9, category:"エクササイズサイエンス", text:"遅筋線維（タイプⅠ）の特徴として正しいものはどれか？", choices:["収縮速度が速く瞬発力が高い","疲労しやすく有酸素性持久力に乏しい","ミトコンドリアが豊富で有酸素性代謝が優れ疲労しにくい","無酸素性閾値が高い"], answer:2, explanation:"タイプⅠ（遅筋）線維はミトコンドリア・ミオグロビンが豊富で毛細血管密度が高く、持久力に優れ疲労しにくい。" },
+  { id:10, category:"エクササイズサイエンス", text:"筋力向上の初期（トレーニング開始直後）に起こる主な適応はどれか？", choices:["筋肥大","神経系の適応（運動単位の動員・同期化）","骨密度の増加","腱の柔軟性向上"], answer:1, explanation:"トレーニング初期の筋力向上は主に神経系適応（運動単位の動員増加・放電率上昇・同期化）による。筋肥大は数週間後から顕著になる。" },
+  { id:11, category:"エクササイズサイエンス", text:"有酸素性代謝（酸化的リン酸化）が主なエネルギー供給源となる運動の特徴はどれか？", choices:["最大努力の短距離ダッシュ","長時間（2分以上）の持続的な低〜中強度運動","重量挙げのような爆発的な動作","10秒以内の全力ジャンプ"], answer:1, explanation:"有酸素系は約2分以上持続する運動で主体となる。酸素を用いてグルコース・脂肪を分解し大量のATPを産生する。" },
+  { id:12, category:"エクササイズサイエンス", text:"乳酸性作業閾値（LT）の説明として正しいものはどれか？", choices:["乳酸が全く産生されなくなる強度","血中乳酸濃度が急激に増加し始める運動強度","最大心拍数に相当する強度","安静時の基礎代謝量を表す値"], answer:1, explanation:"LT（乳酸性作業閾値）は運動強度増加に伴い血中乳酸が急激に上昇し始める点。LT以上の強度では疲労蓄積が速まる。" },
+  { id:13, category:"エクササイズサイエンス", text:"運動中に体温が上昇した際の体温調節機構として正しいものはどれか？", choices:["皮膚血流量の減少と発汗停止","皮膚血流量の増加と発汗による気化熱の放散","筋肉の収縮停止","心拍数の低下"], answer:1, explanation:"体温上昇時は皮膚血管が拡張して放熱し、汗腺が活性化して発汗による気化冷却が起こる。これが主な体温調節メカニズム。" },
+  { id:14, category:"エクササイズサイエンス", text:"骨格筋の「筋電図（EMG）」が測定するものはどれか？", choices:["筋肉の温度","筋線維の電気的活動（活動電位）","筋肉の断面積","血流量"], answer:1, explanation:"EMG（筋電図）は筋線維の活動電位（電気的活動）を記録する。筋の活動レベルや動員パターンの評価に用いられる。" },
+  { id:15, category:"エクササイズサイエンス", text:"「ゴルジ腱器官（GTO）」の主な機能はどれか？", choices:["筋の長さ変化を感知して収縮を促進する","筋・腱にかかる張力を感知して過度な収縮を抑制する","関節角度を感知して平衡を保つ","血糖値の変化を感知する"], answer:1, explanation:"GTOは腱にある感覚受容器で、過大な張力が加わると反射的に筋収縮を抑制（自原抑制）する傷害防止メカニズム。" },
+  { id:16, category:"エクササイズサイエンス", text:"「筋紡錘（マッスルスピンドル）」の主な機能はどれか？", choices:["筋の長さ・伸張速度を感知し伸張反射を引き起こす","筋の張力を感知して弛緩を促す","体温変化を感知する","血液中の酸素量を感知する"], answer:0, explanation:"筋紡錘は筋の長さと伸張速度を感知する受容器。急激な伸張で伸張反射（α運動ニューロン活性化→筋収縮）が起きる。" },
+  { id:17, category:"エクササイズサイエンス", text:"「過負荷の原則（Overload Principle）」の説明として正しいものはどれか？", choices:["体が現在のレベルを超える刺激を受けることで適応が起こる","常に最大強度で行わなければ効果がない","同じ負荷を長期間継続することで適応が最大化される","休息をとらずに毎日トレーニングすることが重要"], answer:0, explanation:"過負荷の原則は、現在の能力を超える刺激を与えることで体が適応し能力が向上するという原則。すべてのトレーニング効果の基盤。" },
+  { id:18, category:"エクササイズサイエンス", text:"有酸素トレーニングによる心臓への主な適応はどれか？", choices:["心室壁が薄くなる","安静時心拍数の増加","一回拍出量の増加と安静時心拍数の低下","最大血圧の上昇"], answer:2, explanation:"持久性トレーニングにより心室容積拡大・壁厚増加が起き、一回拍出量が増加。同じ心拍出量を低い心拍数で達成できるため安静時心拍数が低下する。" },
+  { id:19, category:"エクササイズサイエンス", text:"「特異性の原則（Specificity Principle）」の意味はどれか？", choices:["全身の筋肉を均等に鍛えなければならない","トレーニングの効果は実施した運動様式・強度・部位に特異的に現れる","どんな運動でも全身に同じ効果がある","休息と運動の比率は常に1:1にすべき"], answer:1, explanation:"特異性の原則：トレーニング効果は使用した筋群・動作パターン・エネルギー系に特異的に現れる。スポーツ動作に近い練習が競技向上に直結する。" },
+  { id:20, category:"エクササイズサイエンス", text:"「可逆性の原則（Reversibility）」の説明として正しいものはどれか？", choices:["トレーニングを中止しても適応は永続する","トレーニングを中止すると獲得した適応が徐々に失われる","筋力は年齢とともに自然に向上する","休息を多くとるほど能力が向上する"], answer:1, explanation:"可逆性の原則（Use it or lose it）：トレーニングを中止すると、心肺機能・筋力などの適応は数週間〜数ヶ月で元に戻る。継続が重要。" },
+  { id:21, category:"エクササイズサイエンス", text:"血圧の正常値（収縮期/拡張期）として正しいものはどれか？", choices:["120/80 mmHg未満","140/90 mmHg未満","100/60 mmHg以上","160/100 mmHg以下"], answer:0, explanation:"AHA/ACC 2017基準では収縮期120 mmHg未満かつ拡張期80 mmHg未満が正常血圧。120〜129/80未満が「血圧上昇（Elevated）」。" },
+  { id:22, category:"エクササイズサイエンス", text:"「筋肉痛（DOMS）」が最も起きやすい運動の種類はどれか？", choices:["コンセントリック収縮（短縮性）の多い運動","エキセントリック収縮（伸張性）の多い運動","等尺性収縮のみの運動","低強度の有酸素運動"], answer:1, explanation:"DOMS（遅発性筋肉痛）はエキセントリック収縮（筋が伸ばされながら力を発揮）が多い運動後に最も起きやすい。筋微細損傷と炎症反応による。" },
+  { id:23, category:"エクササイズサイエンス", text:"最大心拍数の推定式（年齢から計算）として一般的に使われるものはどれか？", choices:["220 ＋ 年齢","220 − 年齢","200 − 年齢 × 0.5","180 − 年齢 × 0.7"], answer:1, explanation:"最大心拍数（HRmax）≈ 220 − 年齢（歳）が最もよく使われる推定式。Tanaka式（208 − 0.7 × 年齢）がより精度が高いとされる。" },
+  { id:24, category:"エクササイズサイエンス", text:"「カルボーネン法」で目標心拍数を計算する際に使用する心拍数はどれか？", choices:["安静時心拍数と最大心拍数","最大心拍数のみ","安静時心拍数のみ","平均心拍数"], answer:0, explanation:"カルボーネン法：目標HR = 心拍予備量（HRmax − HR安静）× 強度（%）＋ HR安静。安静時と最大心拍数の両方を使う。" },
+
+  // ===== エクササイズテクニック =====
+  { id:25, category:"エクササイズテクニック", text:"バーベルスクワットにおいて、膝が内側に倒れる（ニーイン）の主な原因はどれか？", choices:["大腿四頭筋の過緊張","股関節外転筋・外旋筋（中臀筋等）の弱さ","ハムストリングスの柔軟性不足","腸腰筋の短縮"], answer:1, explanation:"ニーイン（膝外反）は股関節外転筋・外旋筋（中臀筋、大殿筋）の弱さや活動不足が主な原因。これらを強化し正しいアライメントを指導する。" },
+  { id:26, category:"エクササイズテクニック", text:"デッドリフトの正しいフォームとして適切なものはどれか？", choices:["腰を丸めてバーを引き上げる","バーは体から離した位置で引く","脊柱をニュートラルに保ち脚と体幹の力でバーを引き上げる","膝を完全に伸ばした状態から始める"], answer:2, explanation:"デッドリフトでは脊柱をニュートラルポジション（自然なS字カーブ）に保つことが最重要。腰の丸めは腰椎への負担を増大させる。" },
+  { id:27, category:"エクササイズテクニック", text:"オーバーヘッドプレスで肩甲骨の正常な動きはどれか？", choices:["内転と下制","外転と上方回旋（アップワードローテーション）","後傾のみ","固定して動かさない"], answer:1, explanation:"腕を挙上する際、肩甲骨は外転・上方回旋が正常な動き。この動きが制限されると肩峰下インピンジメントのリスクが高まる。" },
+  { id:28, category:"エクササイズテクニック", text:"ベンチプレスのスポット（補助）位置として正しいものはどれか？", choices:["クライアントの足元に立つ","クライアントの頭側に立ち両手でバーを持てる準備をする","バーの片側のみ持つ","ラックの横に立つ"], answer:1, explanation:"ベンチプレスのスポットは頭側に立ち、補助が必要な場合すぐにバーを両手で持てる位置を確保する。" },
+  { id:29, category:"エクササイズテクニック", text:"プランク（フロントブリッジ）で最も主に活動する筋群はどれか？", choices:["大胸筋・三角筋前部","体幹深層筋（腹横筋・多裂筋等）","大腿四頭筋・ハムストリングス","僧帽筋・菱形筋"], answer:1, explanation:"プランクは体幹安定性を高めるエクササイズで、腹横筋・多裂筋・内腹斜筋などのインナーユニットが主に活動する。" },
+  { id:30, category:"エクササイズテクニック", text:"バーベルロウイングで最も重要なフォームのポイントはどれか？", choices:["膝を完全に伸ばして行う","体幹を前傾させ脊柱ニュートラルを保ちながら引く","バーを顎の高さまで引く","肘を体の外側に広く張る"], answer:1, explanation:"バーベルロウは前傾姿勢でも脊柱ニュートラルを維持することが重要。背中の丸まりは腰椎へのリスクを高める。" },
+  { id:31, category:"エクササイズテクニック", text:"ランジ動作中、前膝がつま先より大きく前に出ることの問題点はどれか？", choices:["臀筋への刺激が減少する","膝蓋腱・膝蓋軟骨へのストレスが増大する","ハムストリングスへの刺激が増加する","バランスが向上する"], answer:1, explanation:"前膝がつま先より大きく前に出ると膝蓋腱・膝蓋軟骨への剪断力が増大する。つま先の真上か後方に膝がくるよう指導する。" },
+  { id:32, category:"エクササイズテクニック", text:"ショルダープレス（ダンベル）実施時に手首を過度に背屈（反る）させることの問題点はどれか？", choices:["三角筋への刺激が減る","手首関節への負担が増し、手根管症候群リスクが高まる","重量を多く扱えなくなる","僧帽筋への刺激が増える"], answer:1, explanation:"手首の過度な背屈（ニュートラルでない状態）はダンベルの重量が手首関節に直接かかり、手首・前腕の傷害リスクが高まる。" },
+  { id:33, category:"エクササイズテクニック", text:"懸垂（プルアップ）の開始姿勢で肩甲骨を下制・内転させる理由はどれか？", choices:["僧帽筋上部を使わず広背筋主導で動作するため","腕の力を最大に使うため","バランスを取りやすくするため","肩関節を内旋させるため"], answer:0, explanation:"肩甲骨の下制・内転（デプレッション＋リトラクション）により広背筋・大円筋が主動筋として機能しやすくなり、肩への負担も軽減する。" },
+  { id:34, category:"エクササイズテクニック", text:"スミスマシンとフリーウエイトのバーベルの大きな違いはどれか？", choices:["スミスマシンは重量が軽い","スミスマシンはバーが固定軌道で動くため体幹・安定筋の活動が少なくなる","スミスマシンは筋肉への刺激が大きい","スミスマシンは関節への負担が少ない"], answer:1, explanation:"スミスマシンはバーが垂直方向の固定軌道を動くため、バランスを担う安定筋（体幹・補助筋）の活動がフリーウエイトより減少する。" },
+  { id:35, category:"エクササイズテクニック", text:"ケトルベルスイングの主なターゲット筋群はどれか？", choices:["上腕二頭筋・上腕三頭筋","大臀筋・ハムストリングス・脊柱起立筋（後面連鎖）","大胸筋・三角筋","腸腰筋・大腿直筋"], answer:1, explanation:"ケトルベルスイングは股関節ヒンジ動作で、後面連鎖（大臀筋・ハムストリングス・脊柱起立筋）が主に活動する爆発的なエクササイズ。" },
+  { id:36, category:"エクササイズテクニック", text:"バーベルバックスクワットでバーの位置が高い（ハイバー）場合と低い（ローバー）場合の主な違いはどれか？", choices:["ハイバーは大腿四頭筋主体、ローバーは臀筋・ハムストリングス主体になりやすい","ハイバーは重量を多く扱える","ローバーは膝への負担が増える","どちらも全く同じ筋活動パターン"], answer:0, explanation:"ハイバー（高い位置）は体幹が比較的直立し大腿四頭筋主体。ローバー（低い位置）は前傾角度が増え臀筋・ハムストリングス・脊柱起立筋の関与が大きくなる。" },
+  { id:37, category:"エクササイズテクニック", text:"アームカール（バーベル）でチーティング（反動）を使うことのデメリットはどれか？", choices:["上腕二頭筋の活動が増える","腰部・肩関節へのストレスが増大し傷害リスクが高まる","重量を多く扱えて筋肥大に有利","特にデメリットはない"], answer:1, explanation:"チーティングは慣性力で重量を動かすため上腕二頭筋への刺激が減少し、腰部（過伸展）や肩関節への過剰なストレスが生じる。" },
+  { id:38, category:"エクササイズテクニック", text:"フォームローリング（自己筋膜リリース）の主な目的はどれか？", choices:["筋力を直接向上させる","筋膜の癒着をほぐし筋肉の柔軟性・血流を改善する","心肺機能を向上させる","体脂肪を分解する"], answer:1, explanation:"フォームローリングは自己筋膜リリース（SMR）として筋膜の癒着・トリガーポイントを緩め、柔軟性向上・血流改善・運動後回復促進に用いられる。" },
+  { id:39, category:"エクササイズテクニック", text:"スクワットで「ウィンクバット（骨盤後傾）」が起こる主な原因はどれか？", choices:["大腿四頭筋の強さ","ハムストリングス・股関節の柔軟性不足や可動域制限","上半身の前傾が強すぎる","足幅が広すぎる"], answer:1, explanation:"ウィンクバット（深い屈曲時の骨盤後傾）はハムストリングスの柔軟性不足・股関節可動域制限が主因。腰椎への負担が増すため可動域内での実施を指導する。" },
+  { id:40, category:"エクササイズテクニック", text:"インクラインベンチプレス（傾斜あり）が最も強調して鍛えるのはどれか？", choices:["大胸筋下部","大胸筋上部と三角筋前部","広背筋","上腕三頭筋"], answer:1, explanation:"インクライン（上向き傾斜）ベンチプレスはバーが鎖骨上部付近に向かうため、大胸筋上部と三角筋前部への刺激が増す。" },
+  { id:41, category:"エクササイズテクニック", text:"腹直筋を主に鍛えるエクササイズとして最も適切なものはどれか？", choices:["バックエクステンション","クランチ（カール）","グッドモーニング","ヒップスラスト"], answer:1, explanation:"クランチは脊柱の屈曲動作で腹直筋を主に活動させる。バックエクステンションは脊柱起立筋、グッドモーニングはハムストリングス・脊柱起立筋が主動筋。" },
+
+  // ===== クライアント評価 =====
+  { id:42, category:"クライアント評価", text:"PAR-Q（身体活動準備度質問票）の主な目的はどれか？", choices:["最大筋力を測定する","運動開始前の健康リスクをスクリーニングする","食事制限の必要性を判断する","体組成を測定する"], answer:1, explanation:"PAR-Qは運動参加前の健康スクリーニングツール。「はい」の回答が多い場合は医師への相談を促す。心血管リスクを事前に把握するためのもの。" },
+  { id:43, category:"クライアント評価", text:"BMI（体格指数）の計算式として正しいものはどれか？", choices:["体重(kg) ÷ 身長(m)","体重(kg) ÷ 身長(m)²","体重(kg) × 身長(cm)","体脂肪量(kg) ÷ 体重(kg) × 100"], answer:1, explanation:"BMI = 体重(kg) ÷ 身長(m)²。日本では25以上が肥満、WHO基準では30以上が肥満とされる。" },
+  { id:44, category:"クライアント評価", text:"1RM（1回最大反復重量）の直接テストが適切でないクライアントはどれか？", choices:["中級レベルのトレーニング経験者","運動未経験の高齢者・心疾患リスクのある人","20代の健康な成人男性","週3回継続してトレーニングしている人"], answer:1, explanation:"1RMテストは最大努力を要するため、運動未経験者・高齢者・心血管リスクのある人への直接測定は危険。推定式（Brzycki式等）を使用する。" },
+  { id:45, category:"クライアント評価", text:"「修正ボルグスケール（RPE 0〜10）」で強度「きつい（Very Hard）」に相当する値はどれか？", choices:["2〜3","4〜5","7〜8","9〜10"], answer:2, explanation:"修正ボルグスケール（0〜10）では7〜8が「きつい（Very Hard）」に相当。有酸素トレーニングは一般に5〜6（やや苦しい）を目安とすることが多い。" },
+  { id:46, category:"クライアント評価", text:"皮下脂肪厚法（キャリパー法）で一般的に測定する部位でないものはどれか？", choices:["上腕三頭筋部（トライセップス）","肩甲骨下部（サブスキャプラー）","腹部（アブドミナル）","ふくらはぎ（カーフ）"], answer:3, explanation:"主要プロトコル（Durnin-Womersley法等）にはふくらはぎは含まれない。上腕、肩甲下、腹部、腸骨部などが一般的な測定サイト。" },
+  { id:47, category:"クライアント評価", text:"安静時血圧として高血圧ステージⅠに分類される値はどれか（AHA/ACC 2017基準）？", choices:["収縮期120〜129 mmHg","収縮期130〜139 mmHg または 拡張期80〜89 mmHg","収縮期140 mmHg以上","収縮期120 mmHg未満かつ拡張期80 mmHg未満"], answer:1, explanation:"高血圧ステージⅠ：収縮期130〜139またはbr拡張期80〜89 mmHg。生活習慣改善を優先し、運動指導は慎重に行う。" },
+  { id:48, category:"クライアント評価", text:"「FMS（ファンクショナルムーブメントスクリーン）」が主に評価するものはどれか？", choices:["最大筋力","心肺持久力","動作パターンの質・可動性・安定性","体組成"], answer:2, explanation:"FMSは7つの基本動作パターンを0〜3点でスコア化し、動作の質・可動性・安定性のスクリーニングを行う傷害予防ツール。" },
+  { id:49, category:"クライアント評価", text:"「体重あたりの最大酸素摂取量（VO₂max）」を現場で推定する方法として最も一般的なものはどれか？", choices:["安静時心拍数の計測","漸増負荷テスト（グレーデッドエクササイズテスト）または推定プロトコル（クーパーテスト等）","体脂肪率の測定","握力テスト"], answer:1, explanation:"VO₂maxの現場推定には漸増負荷テストや12分間走（クーパーテスト）、ロックポートウォーキングテストなどのプロトコルが用いられる。" },
+  { id:50, category:"クライアント評価", text:"「ウエスト周囲径（腹囲）」測定の主な目的はどれか？", choices:["筋肉量を評価する","内臓脂肪蓄積・代謝リスクを評価する","有酸素性能力を評価する","骨密度を評価する"], answer:1, explanation:"腹囲は内臓脂肪量の代替指標として使われる。男性85cm以上、女性90cm以上（日本基準）でメタボリックシンドロームのリスク指標となる。" },
+  { id:51, category:"クライアント評価", text:"「安静時心拍数」が低いことが示す一般的な意味はどれか？", choices:["心臓に疾患がある可能性が高い","心肺機能が高く効率的な心臓機能を示すことが多い","運動能力が低い","血圧が高い"], answer:1, explanation:"安静時心拍数が低い（特にアスリートの40〜50台）のは、一回拍出量が大きく少ない心拍数で十分な心拍出量を維持できる効率的な心臓の証拠。" },
+  { id:52, category:"クライアント評価", text:"「SMART目標設定」のSは何を表すか？", choices:["スピード（Speed）","具体的（Specific）","シンプル（Simple）","強力（Strong）"], answer:1, explanation:"SMART目標：Specific（具体的）・Measurable（測定可能）・Achievable（達成可能）・Relevant（関連性がある）・Time-bound（期限がある）。" },
+  { id:53, category:"クライアント評価", text:"「生体電気インピーダンス法（BIA）」で体組成を測定する際、結果に影響する要因はどれか？", choices:["測定者の身長","測定前の水分摂取状態（水分量が結果を左右する）","室温","測定時間帯のみ"], answer:1, explanation:"BIA法は体内の電気抵抗から体脂肪・筋肉量を推定する。水分量が多いと筋肉量過大評価になるため、食後・運動後・月経中の測定は避けるべき。" },
+  { id:54, category:"クライアント評価", text:"フィットネス評価において「信頼性（Reliability）」とはどういう意味か？", choices:["テストが測ろうとしているものを正確に測定していること","同じ条件で繰り返し測定した場合に一貫した結果が得られること","テストが安全に実施できること","テストが科学的に承認されていること"], answer:1, explanation:"信頼性は測定の再現性・一貫性を指す。同じ測定者・条件でテストを繰り返すと同じ結果が出ることが重要。妥当性（Validity）は測りたいものを測れているかを指す。" },
+
+  // ===== プログラムデザイン =====
+  { id:55, category:"プログラムデザイン", text:"FITT原則の4要素として正しいものはどれか？", choices:["頻度・強度・時間・種類","頻度・強度・時間・テクニック","柔軟性・強度・時間・種類","頻度・強度・トレーニング・タイミング"], answer:0, explanation:"FITT原則：Frequency（頻度）・Intensity（強度）・Time（時間）・Type（種類）。運動処方の基本フレームワーク。" },
+  { id:56, category:"プログラムデザイン", text:"筋肥大を目的としたレジスタンストレーニングの推奨反復回数はどれか？", choices:["1〜3回（最大筋力向上向け）","6〜12回（中〜高重量）","15〜20回（低重量）","20回以上（低強度）"], answer:1, explanation:"筋肥大には6〜12回が反復できる重量（1RMの67〜85%）が推奨される。この範囲が筋タンパク合成を最大化するホルモン環境を作りやすい。" },
+  { id:57, category:"プログラムデザイン", text:"「マクロサイクル」の期間として最も適切なものはどれか？", choices:["1回のトレーニングセッション","1週間〜1ヶ月","3ヶ月〜1年（シーズン全体）","2〜3日"], answer:2, explanation:"マクロサイクルはシーズン全体の長期計画（数ヶ月〜1年）。マクロ→メゾ（数週間〜数ヶ月）→ミクロ（1週間）の階層で構成される。" },
+  { id:58, category:"プログラムデザイン", text:"有酸素持久力トレーニングの強度「最大心拍数の60〜80%」に相当するゾーンはどれか？", choices:["最大強度ゾーン","有酸素性ゾーン（エアロビックゾーン）","回復ゾーン","無酸素性閾値ゾーン"], answer:1, explanation:"最大心拍数の60〜80%は有酸素性ゾーンで、有酸素性持久力向上・体脂肪燃焼に効果的な強度帯。" },
+  { id:59, category:"プログラムデザイン", text:"初心者（トレーニング経験6ヶ月未満）への推奨トレーニング頻度はどれか？", choices:["週1回","週2〜3回（全身）","週5〜6回（部位分割）","毎日"], answer:1, explanation:"初心者は週2〜3回の全身トレーニングが効果的かつ安全。神経系・筋肉・関節の適応が急速に起こるためオーバートレーニングを避ける。" },
+  { id:60, category:"プログラムデザイン", text:"インターバルトレーニングの主な効果として最も適切なものはどれか？", choices:["柔軟性の向上のみ","体脂肪の維持","有酸素・無酸素性能力の両方を効率よく向上","骨密度のみを向上"], answer:2, explanation:"インターバルトレーニング（高強度×休息の繰り返し）はVO₂max向上・乳酸性閾値上昇・心肺機能強化に効果的で両エネルギー系を高める。" },
+  { id:61, category:"プログラムデザイン", text:"ウォームアップの主な目的として最も適切なものはどれか？", choices:["筋肉を完全に疲労させる","体温・血流を高め傷害リスクを下げてメインワークアウトに備える","カロリーを大量に消費する","静的ストレッチで筋肉を最大限伸ばす"], answer:1, explanation:"ウォームアップは体温上昇・血流増加・神経系活性化・関節可動域確保が目的。運動効率向上と傷害リスク低下につながる。" },
+  { id:62, category:"プログラムデザイン", text:"「スーパーセット」の説明として正しいものはどれか？", choices:["同じ種目を連続して行う","拮抗する筋群または異なる筋群の2種目を休息なく連続して行う","セット数を通常の2倍にする","セット間の休息を5分以上取る"], answer:1, explanation:"スーパーセットは2種目を連続して行うトレーニング法。拮抗筋（二頭筋→三頭筋等）を組み合わせることでトレーニング効率を高める。" },
+  { id:63, category:"プログラムデザイン", text:"「ピラミッドセット」の特徴として正しいものはどれか？", choices:["全セット同じ重量で行う","セットを重ねるごとに重量を増加（または減少）させる","休息なしに複数種目を連続して行う","1セットのみで完了する"], answer:1, explanation:"ピラミッドセットは漸増（アセンディング）または漸減（ディセンディング）の重量変化法。漸増では高重量への準備として、漸減ではオールアウトとして機能する。" },
+  { id:64, category:"プログラムデザイン", text:"最大筋力（1RM向上）を目的とするトレーニングの推奨反復回数と強度はどれか？", choices:["6〜12回・1RMの67〜85%","1〜5回・1RMの85〜100%","15〜20回・1RMの60%以下","10〜15回・1RMの70〜80%"], answer:1, explanation:"最大筋力向上には1〜5回（1RMの85〜100%）の高強度・低反復が推奨される。神経系適応と筋力発揮能力の最大化が目的。" },
+  { id:65, category:"プログラムデザイン", text:"「筋持久力」向上を目的とするトレーニングの反復回数として最も適切なものはどれか？", choices:["1〜5回","6〜12回","15回以上","5回以下"], answer:2, explanation:"筋持久力（疲労に対する抵抗力）向上には15回以上の高反復・低強度（1RMの67%以下）が推奨される。" },
+  { id:66, category:"プログラムデザイン", text:"「テーパリング」の説明として正しいものはどれか？", choices:["トレーニング量を急激に増やすこと","試合・大会前にトレーニング量を段階的に減らしてピーク状態を作ること","オフシーズンに休息を取ること","超高強度トレーニングを集中して行うこと"], answer:1, explanation:"テーパリングは競技直前に量を減らし（強度は維持）、疲労を抜きながら適応を保ってパフォーマンスをピークに持っていく手法。" },
+  { id:67, category:"プログラムデザイン", text:"クールダウンの主な目的はどれか？", choices:["さらなる脂肪燃焼","心拍数・血圧を徐々に安静時レベルに戻し静脈血のうっ血を防ぐ","筋力を向上させる","次の運動への準備"], answer:1, explanation:"クールダウンは心拍数・血圧の段階的な回復と下肢静脈血のうっ血（血液プーリング）防止が主目的。急停止による起立性低血圧リスクを下げる。" },
+  { id:68, category:"プログラムデザイン", text:"「ドロップセット（ストリッピング法）」の説明として正しいものはどれか？", choices:["セット間の休息を長くする手法","1セット終了後すぐに重量を落として連続して追加セットを行う手法","セット数を半分に減らす手法","最初から最軽量で行う手法"], answer:1, explanation:"ドロップセットはオールアウト後に重量を下げてすぐ追加セットを行う高強度テクニック。筋肥大・筋持久力向上に用いられる。" },
+  { id:69, category:"プログラムデザイン", text:"「プライオメトリクス」の主な目的はどれか？", choices:["最大筋力の向上","筋肥大の最大化","筋力と速度を組み合わせたパワー（爆発力）の向上","柔軟性の向上"], answer:2, explanation:"プライオメトリクスは伸張-短縮サイクル（SSC）を利用して筋力×速度＝パワーを高めるトレーニング。ジャンプ・ホップ・バウンドが代表例。" },
+  { id:70, category:"プログラムデザイン", text:"筋力トレーニングでセット間の推奨休息時間として、最大筋力向上目的に最も適切なものはどれか？", choices:["30秒未満","30〜60秒","2〜5分","10分以上"], answer:2, explanation:"最大筋力（1〜5RM）向上には神経系・ATP-PCrシステムの十分な回復が必要で2〜5分の休息が推奨される。筋肥大は60〜90秒が一般的。" },
+
+  // ===== 安全管理・緊急対応 =====
+  { id:71, category:"安全管理・緊急対応", text:"運動中にクライアントが胸痛を訴えた場合の最初の対応はどれか？", choices:["水分補給を勧めて様子を見る","すぐに運動を中止し119番通報・AEDの確保をする","ストレッチをして体をほぐす","強度を下げて継続する"], answer:1, explanation:"胸痛は心筋梗塞など致命的な心事象のサインの可能性がある。即座に運動を中止し、緊急医療サービス（119番）への連絡・AED確保が最優先。" },
+  { id:72, category:"安全管理・緊急対応", text:"熱中症予防のための水分補給の目安として適切なものはどれか？", choices:["喉が渇いてから飲む","運動前・運動中（15〜20分ごと）・運動後の定期的な水分補給","運動後にまとめて飲む","スポーツドリンクは飲まない"], answer:1, explanation:"脱水は喉の渇きを感じる前に進行する。運動前200〜400ml、運動中15〜20分ごとに150〜250mlを目安に摂取。" },
+  { id:73, category:"安全管理・緊急対応", text:"インフォームドコンセントを取得する最も重要な理由はどれか？", choices:["収入を確保するため","クライアントにリスクを理解させ自己決定権を守り法的責任リスクを低減するため","トレーニングメニューを決定するため","体力測定の結果を保存するため"], answer:1, explanation:"インフォームドコンセントはトレーニングに伴うリスクをクライアントに説明し理解・同意を得る倫理的・法的手続き。" },
+  { id:74, category:"安全管理・緊急対応", text:"「バルサルバ法（息止め）」を高血圧のクライアントに避けさせる理由はどれか？", choices:["筋力が低下するため","血圧を急激に上昇させる危険があるため","呼吸が乱れるため","酸素消費量が増えるため"], answer:1, explanation:"バルサルバ法は胸腔内圧を急上昇させ、静脈還流を一時減少させた後に急激な血圧上昇を引き起こす。高血圧者・心疾患リスク者には危険。" },
+  { id:75, category:"安全管理・緊急対応", text:"過換気症候群（ハイパーベンチレーション）が起きた場合の対応として正しいものはどれか？", choices:["激しく運動を続けさせる","落ち着いた環境でゆっくりとした腹式呼吸を促す","冷水をかける","仰向けに寝かせ足を高く上げる"], answer:1, explanation:"過換気ではCO₂が過剰排出されるため、落ち着かせてゆっくり腹式呼吸（特に呼気を意識）を促す。症状が続くなら医療機関へ。" },
+  { id:76, category:"安全管理・緊急対応", text:"トレーニング施設でのAED（自動体外式除細動器）の使用が適応となる状況はどれか？", choices:["骨折の疑い","心室細動（VF）や無脈性心室頻拍（VT）による心停止","高血圧発作","軽度の低血糖"], answer:1, explanation:"AEDは心室細動・無脈性心室頻拍に対して有効な電気的除細動を行う装置。心停止が確認されCPR中に使用する。" },
+  { id:77, category:"安全管理・緊急対応", text:"熱中症の中で最も重篤な症状はどれか？", choices:["熱けいれん","熱疲労","熱射病（ヒートストローク）","熱浮腫"], answer:2, explanation:"熱射病は体温調節機能が破綻し体温が40℃以上に上昇する生命の危機。意識障害を伴い、即座の冷却と緊急搬送が必要。" },
+  { id:78, category:"安全管理・緊急対応", text:"「法的責任（Liability）」を最小化するためにトレーナーが取るべき行動はどれか？", choices:["全クライアントに同じメニューを与える","インフォームドコンセント・PAR-Q・詳細な記録保持・適切なスクリーニングを行う","記録をとらず口頭のみで指導する","高強度のトレーニングを全員に課す"], answer:1, explanation:"法的リスク最小化には文書化（インフォームドコンセント・健康調査票・プログラム記録）、スクリーニング、緊急手順の整備が重要。" },
+  { id:79, category:"安全管理・緊急対応", text:"運動中に低血糖症状（ふらつき・冷や汗・震え）が現れた場合の対応はどれか？", choices:["運動を継続して様子を見る","運動を中止し速効性の糖質（ジュース・飴等）を摂取させる","水だけを与えて安静にする","直ちに救急車を呼ぶ"], answer:1, explanation:"低血糖の初期症状では速効性の糖質（15〜20gのブドウ糖）を摂取させ15分待つ。症状が改善しない・意識がない場合は119番通報。" },
+  { id:80, category:"安全管理・緊急対応", text:"「RICE処置」の4要素として正しいものはどれか？", choices:["安静・アイス・圧迫・挙上（Rest・Ice・Compression・Elevation）","回復・強度・冷却・伸展","休息・強度・圧縮・緊急","Running・Ice・Compression・Exercise"], answer:0, explanation:"RICE処置は急性の捻挫・打撲等への初期対応：Rest（安静）・Ice（冷却）・Compression（圧迫）・Elevation（挙上）。近年はPOLICEも提唱されている。" },
+
+  // ===== 栄養学 =====
+  { id:81, category:"栄養学", text:"炭水化物（糖質）1gあたりのエネルギー量はどれか？", choices:["4 kcal","7 kcal","9 kcal","2 kcal"], answer:0, explanation:"炭水化物・タンパク質は各4 kcal/g、脂質は9 kcal/g、アルコールは7 kcal/g。栄養計算の基本値。" },
+  { id:82, category:"栄養学", text:"筋タンパク合成を促進するために運動後の摂取が推奨される栄養素はどれか？", choices:["脂質","タンパク質（必須アミノ酸）","食物繊維","ビタミンC"], answer:1, explanation:"運動後30〜60分以内に良質なタンパク質を摂取することで筋タンパク合成が促進される。ロイシンを含む必須アミノ酸が特に重要。" },
+  { id:83, category:"栄養学", text:"持久力系アスリートの主なエネルギー源はどれか？", choices:["タンパク質","炭水化物（グリコーゲン）","ビタミン類","水分"], answer:1, explanation:"持久力運動では筋グリコーゲンと血糖が主エネルギー源。グリコーゲン枯渇（ハンガーノック）が疲労の主因となる。" },
+  { id:84, category:"栄養学", text:"筋力トレーニングを行う成人の推奨タンパク質摂取量はどれか？", choices:["0.4〜0.6 g/kg/日","0.8 g/kg/日（一般成人基準）","1.4〜2.0 g/kg/日","3.0 g/kg/日以上"], answer:2, explanation:"筋力トレーニングを行う人には1.4〜2.0 g/kg/日のタンパク質が推奨される（NSCAガイドライン）。" },
+  { id:85, category:"栄養学", text:"クレアチンサプリメントの主な効果として正しいものはどれか？", choices:["有酸素性持久力の向上","体脂肪の燃焼促進","短時間・高強度運動のパフォーマンス向上と筋力増加","柔軟性の向上"], answer:2, explanation:"クレアチンはATP-PCrシステムの回復を助け、高強度・短時間の爆発的運動のパフォーマンス向上に科学的根拠がある。" },
+  { id:86, category:"栄養学", text:"体重の2%以上の脱水がパフォーマンスに与える影響はどれか？", choices:["影響なし","有酸素性作業能力・集中力・持久力が低下する","短時間の筋力には影響しない","体温調節機能が向上する"], answer:1, explanation:"体重の2%以上の脱水でVO₂max・持久力・集中力が低下することが示されている。4〜5%以上では熱中症リスクも高まる。" },
+  { id:87, category:"栄養学", text:"「カーボローディング（グリコーゲンローディング）」の目的はどれか？", choices:["体脂肪を増やして持久力を高める","運動前に筋グリコーゲンを最大限に蓄積して持久力を向上させる","タンパク質合成を促進する","水分補給を最大化する"], answer:1, explanation:"カーボローディングは持久系競技前に高炭水化物食を摂取し筋グリコーゲン量を最大化する方法。マラソン等の長時間競技に有効。" },
+  { id:88, category:"栄養学", text:"「必須アミノ酸」の説明として正しいものはどれか？", choices:["体内で合成できるため食事から摂る必要がない","体内で合成できないため食事から摂取する必要がある","植物性食品にしか含まれない","トレーニング後に過剰摂取すると有害である"], answer:1, explanation:"必須アミノ酸（9種）は体内で合成できないため食事から摂取が必須。肉・魚・卵・乳製品などの動物性タンパク質に豊富に含まれる。" },
+  { id:89, category:"栄養学", text:"「グリセミックインデックス（GI）」の説明として正しいものはどれか？", choices:["食品のカロリー量を表す指標","食品摂取後の血糖値上昇速度を表す指標","タンパク質の消化吸収率を表す指標","脂肪の燃焼しやすさを表す指標"], answer:1, explanation:"GI（グリセミックインデックス）はグルコースを100として、各食品摂取後の血糖値上昇速度を相対的に示す指標。高GI食品は血糖を急上昇させる。" },
+  { id:90, category:"栄養学", text:"「BCAAサプリメント（分岐鎖アミノ酸）」に含まれる3つのアミノ酸はどれか？", choices:["グルタミン・アルギニン・リジン","バリン・ロイシン・イソロイシン","メチオニン・システイン・トリプトファン","チロシン・フェニルアラニン・セリン"], answer:1, explanation:"BCAAsはバリン・ロイシン・イソロイシンの3種。筋タンパク合成促進（特にロイシン）・運動中のエネルギー源・疲労軽減に関与する。" },
+  { id:91, category:"栄養学", text:"運動前の食事として最も適切なものはどれか？", choices:["高脂肪・高タンパク質の食事を直前に摂取","運動の1〜3時間前に消化しやすい炭水化物中心の食事","食事をせず空腹で臨む","大量の水分のみ摂取する"], answer:1, explanation:"運動前は1〜3時間前に低脂肪・低食物繊維の炭水化物中心食が推奨。消化が良くエネルギーとなりやすい。直前の大食いは消化不良・パフォーマンス低下を招く。" },
+  { id:92, category:"栄養学", text:"「ビタミンD」の主な機能はどれか？", choices:["エネルギーの直接供給","カルシウムの吸収促進と骨の健康維持","筋タンパク合成の直接促進","体脂肪の燃焼促進"], answer:1, explanation:"ビタミンDはカルシウム・リンの吸収を促進し骨密度維持に不可欠。日光（紫外線）によって皮膚で合成される。不足すると骨粗鬆症リスクが高まる。" },
+
+  // ===== バイオメカニクス =====
+  { id:93, category:"バイオメカニクス", text:"レバー（てこ）の3要素として正しいものはどれか？", choices:["力点・支点・重力","力点・支点・作用点（抵抗点）","回転・摩擦・重量","求心力・遠心力・重力"], answer:1, explanation:"レバーは力点（力が加わる点）・支点（回転中心）・作用点（負荷が加わる点）の3要素。人体の関節運動はこの原理で分析できる。" },
+  { id:94, category:"バイオメカニクス", text:"「剪断力（せん断力）」の説明として正しいものはどれか？", choices:["関節面に垂直にかかる圧縮力","関節面に平行に働き関節をずらそうとする力","骨を長軸方向に引き伸ばす力","骨を回転させるトルク"], answer:1, explanation:"剪断力は関節面に平行に作用し骨同士をずらそうとする力。膝のACLや腰椎椎間板に特に大きな影響を与える。" },
+  { id:95, category:"バイオメカニクス", text:"「重心（Center of Gravity）」の説明として正しいものはどれか？", choices:["体の最も重い部位","体の質量が集中しているとみなせる仮想の点","骨格の幾何学的中心","立位での足底の中心"], answer:1, explanation:"重心は体全体の質量が集中しているとみなせる仮想点。姿勢・動作のバランス分析に重要で、一般に臍付近（骨盤内）に位置する。" },
+  { id:96, category:"バイオメカニクス", text:"「トルク（モーメント）」の説明として正しいものはどれか？", choices:["直線運動の加速度","回転運動を生じさせる力（力×支点からの距離）","重力加速度の大きさ","摩擦力の大きさ"], answer:1, explanation:"トルク（Torque）= 力 × モーメントアーム（支点からの垂直距離）。関節で作用するトルクを分析することで筋への負荷を評価できる。" },
+  { id:97, category:"バイオメカニクス", text:"「第3種てこ」の例として人体で最も多くみられる関節はどれか？", choices:["支点が力点と抵抗点の外にある（支点—力点—抵抗点）","力点が支点と抵抗点の間にある（支点—力点—抵抗点）","抵抗点が支点と力点の間にある","力点と抵抗点が同じ位置にある"], answer:1, explanation:"第3種てこは力点が支点と抵抗点の間（支点—力点—抵抗点）の配置。肘関節が典型例で力は不利だが速度・可動域で有利。人体で最も一般的なてこ。" },
+  { id:98, category:"バイオメカニクス", text:"「ニュートンの第3法則（作用・反作用の法則）」の運動への応用として正しいものはどれか？", choices:["重い物体ほど加速が大きい","地面を押すと地面から同じ大きさの力で押し返される（地面反力）","速度が増すほど力が大きくなる","摩擦が大きいほど速く動ける"], answer:1, explanation:"作用・反作用の法則：地面を押す力（作用）に対して地面が同じ大きさで逆方向の力を加える（反作用）。この地面反力がランニング・ジャンプの推進力になる。" },
+  { id:99, category:"バイオメカニクス", text:"「角速度」の説明として正しいものはどれか？", choices:["直線方向の移動速度","単位時間あたりの回転角度（関節の動く速度）","最大筋力の発揮速度","歩行速度"], answer:1, explanation:"角速度は単位時間あたりの回転角度（rad/s）で、関節が動く速さを表す。等速性収縮では角速度が一定に保たれる。" },
+
+  // ===== 特殊集団・健康管理 =====
+  { id:100, category:"特殊集団・健康管理", text:"妊娠中の女性への運動指導で避けるべきことはどれか？", choices:["ウォーキング","長時間の仰臥位（あおむけ）での運動（特に妊娠中期以降）","水中エクササイズ","椅子での上肢運動"], answer:1, explanation:"妊娠中期以降は仰臥位で子宮が下大静脈を圧迫し静脈還流量・心拍出量が低下するため避ける。ウォーキング・水中運動は一般的に推奨される。" },
+  { id:101, category:"特殊集団・健康管理", text:"2型糖尿病のクライアントへの運動指導で特に注意すべき事項はどれか？", choices:["高炭水化物食の推奨","低血糖（ハイポグリセミア）のリスクと血糖値のモニタリング","運動時間を1分以内にする","プロテインサプリの制限"], answer:1, explanation:"インスリンや一部の血糖降下薬使用中の糖尿病クライアントは運動中・後に低血糖を起こす可能性がある。運動前後の血糖チェックと糖質補給の準備が重要。" },
+  { id:102, category:"特殊集団・健康管理", text:"骨粗鬆症を持つ高齢者への運動指導として最も推奨されるものはどれか？", choices:["プール内の有酸素運動のみ","荷重をかけた運動（ウォーキング・レジスタンストレーニング）","ストレッチのみ","完全な安静"], answer:1, explanation:"骨粗鬆症には骨に機械的刺激を与える荷重運動が骨密度維持・増加に効果的。水中運動は荷重がかかりにくく骨への刺激が弱い。" },
+  { id:103, category:"特殊集団・健康管理", text:"高血圧のクライアントへの運動指導で特に注意が必要なことはどれか？", choices:["低〜中強度の有酸素運動は禁止","過度なバルサルバ法（息止め）を伴う高強度レジスタンストレーニングを避ける","ヨガ・ストレッチは行わない","ウォーキングは禁止"], answer:1, explanation:"バルサルバ法（息止め）は血圧スパイクを引き起こす。高血圧クライアントには呼吸を止めないよう指導し、中強度以下の運動を推奨。" },
+  { id:104, category:"特殊集団・健康管理", text:"「サルコペニア（筋減少症）」の説明として正しいものはどれか？", choices:["若年者に多い体脂肪の過剰蓄積","加齢に伴う筋量・筋力・身体機能の低下","骨密度の低下を指す","関節軟骨の摩耗"], answer:1, explanation:"サルコペニアは加齢に伴う骨格筋量・筋力・身体機能の低下で、転倒・要介護リスクを高める。レジスタンストレーニングと十分なタンパク質摂取が有効な介入法。" },
+  { id:105, category:"特殊集団・健康管理", text:"小児（児童）へのレジスタンストレーニングで最も重視すべきことはどれか？", choices:["できるだけ重い重量を扱う","正しいフォームの習得と安全性の確保","競技記録の向上を最優先にする","週5〜6日以上のトレーニング"], answer:1, explanation:"小児には骨端線（成長板）への過度な負担を避け、正しいフォームと安全性を最優先に指導する。低〜中強度・高反復から始める。" },
+  { id:106, category:"特殊集団・健康管理", text:"「慢性腰痛」のクライアントへの運動指導として避けるべきものはどれか？", choices:["体幹安定化トレーニング（ドローイン・プランク等）","急激な前屈・後屈・回旋を組み合わせた高負荷脊柱運動","水中ウォーキング","ウォーキング"], answer:1, explanation:"慢性腰痛への初期アプローチは体幹安定化・低負荷の動作から始め、急激な脊柱の複合動作（特に屈曲+回旋）は椎間板・靭帯への負担が大きいため避ける。" },
+  { id:107, category:"特殊集団・健康管理", text:"高齢者（65歳以上）へのレジスタンストレーニングの主な効果として正しいものはどれか？", choices:["骨密度・筋量・筋力の維持・改善と転倒リスク低減","心肺機能のみ向上する","体脂肪が増加する","関節の柔軟性が低下する"], answer:0, explanation:"高齢者へのレジスタンストレーニングは筋量・骨密度の維持・向上、転倒リスク低減、代謝改善、QOL向上に効果があり積極的に推奨される。" },
+  { id:108, category:"特殊集団・健康管理", text:"「肥満（BMI 30以上）」のクライアントへの初期運動処方として最も適切なものはどれか？", choices:["即座に高強度インターバルトレーニング（HIIT）を実施","低強度の有酸素運動から始め段階的に強度・時間を増やす","レジスタンストレーニングは全面禁止","食事制限のみで運動は行わない"], answer:1, explanation:"肥満のクライアントは関節への負担・心血管リスクを考慮し、低強度の有酸素運動（ウォーキング等）から開始し漸進的に量・強度を増やす。水中運動も有効。" },
+  { id:109, category:"特殊集団・健康管理", text:"「COPD（慢性閉塞性肺疾患）」のクライアントへの運動指導で重要なことはどれか？", choices:["全ての運動を禁止する","呼吸困難感をモニタリングしながら低〜中強度の有酸素運動を行う","高強度のレジスタンストレーニングを優先する","水中運動は避ける"], answer:1, explanation:"COPDクライアントには修正ボルグスケールで呼吸困難感（3〜5目安）をモニタリングしながら低〜中強度の有酸素運動と筋力トレーニングを組み合わせた運動療法が推奨される。" }
+];
+
+const CATEGORIES = {
+  "エクササイズサイエンス":{ icon:"🔬", sub:"解剖・生理・生化学", weight:"出題割合 約23%" },
+  "エクササイズテクニック":{ icon:"🏋️", sub:"フォーム・動作指導", weight:"出題割合 約24%" },
+  "クライアント評価":{ icon:"📋", sub:"アセスメント・スクリーニング", weight:"出題割合 約19%" },
+  "プログラムデザイン":{ icon:"📅", sub:"プログラム設計・原則", weight:"出題割合 約21%" },
+  "安全管理・緊急対応":{ icon:"🚨", sub:"緊急時対応・リスク管理", weight:"出題割合 約9%" },
+  "栄養学":{ icon:"🥗", sub:"栄養・サプリメント", weight:"頻出サブトピック" },
+  "バイオメカニクス":{ icon:"⚙️", sub:"力学・動作分析", weight:"頻出サブトピック" },
+  "特殊集団・健康管理":{ icon:"👥", sub:"高齢者・妊婦・疾患", weight:"頻出サブトピック" },
+};
+
+let currentQuiz = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let currentCat = 'all';
+let isWeakMode = false;
+let catResults = {};
+let totalStats = JSON.parse(localStorage.getItem('nsca_stats') || '{"answered":0,"correct":0}');
+let wrongIds = new Set(JSON.parse(localStorage.getItem('nsca_wrong') || '[]'));
+let sessionStart = null;
+
+function saveWrong() { localStorage.setItem('nsca_wrong', JSON.stringify([...wrongIds])); }
+function saveStats() { localStorage.setItem('nsca_stats', JSON.stringify(totalStats)); }
+
+// 日付キー（YYYY-MM-DD）
+function dateKey(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+// 学習時間を保存（分単位で加算）
+function addStudyTime(minutes) {
+  if (minutes < 0.1) return;
+  const key = 'nsca_time_' + dateKey(new Date());
+  const prev = parseFloat(localStorage.getItem(key) || '0');
+  localStorage.setItem(key, String(prev + minutes));
+  updateWeekChart();
+}
+
+// 今週月曜〜日曜の日付配列
+function getWeekDays() {
+  const today = new Date();
+  const dow = today.getDay(); // 0=日
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((dow + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return d;
+  });
+}
+
+function updateWeekChart() {
+  const days = getWeekDays();
+  const todayKey = dateKey(new Date());
+  const labels = ['月','火','水','木','金','土','日'];
+  const minutes = days.map(d => parseFloat(localStorage.getItem('nsca_time_' + dateKey(d)) || '0'));
+  const maxMin = Math.max(...minutes, 1);
+  const weekTotal = minutes.reduce((a, b) => a + b, 0);
+
+  document.getElementById('week-total').textContent =
+    weekTotal < 1 ? '今週 0分' : `今週 ${Math.floor(weekTotal)}分`;
+
+  const container = document.getElementById('week-bars');
+  container.innerHTML = '';
+  days.forEach((d, i) => {
+    const key = dateKey(d);
+    const isToday = key === todayKey;
+    const isFuture = d > new Date() && !isToday;
+    const min = minutes[i];
+    const heightPct = (min / maxMin) * 100;
+    const barClass = isToday ? 'today' : isFuture ? 'future' : 'past';
+    const labelClass = isToday ? 'today' : isFuture ? 'future' : 'past';
+    const minLabel = min >= 1 ? Math.round(min) + 'm' : min > 0 ? '<1m' : '';
+
+    container.innerHTML += `
+      <div class="day-col">
+        <div class="day-min">${minLabel}</div>
+        <div class="day-bar-wrap">
+          <div class="day-bar ${barClass}" style="height:${Math.max(heightPct, min > 0 ? 8 : 3)}%"></div>
+        </div>
+        <div class="day-label ${labelClass}">${labels[i]}</div>
+      </div>`;
+  });
+
+  // 連続学習日数
+  let streak = 0;
+  const check = new Date();
+  while (true) {
+    const k = 'nsca_time_' + dateKey(check);
+    if (parseFloat(localStorage.getItem(k) || '0') > 0) {
+      streak++;
+      check.setDate(check.getDate() - 1);
+    } else break;
+  }
+  document.getElementById('streak-num').textContent = streak;
+}
+
+// ===== 今日のタスク =====
+const TASK_QUESTIONS = 5;
+const TASK_MAX = 3;      // 1日の最大回数
+const TASK_SECONDS = 180;
+let taskTimer = null;
+let taskSecondsLeft = TASK_SECONDS;
+let selectedTaskCat = 'all';
+
+function getTodayTaskKey() { return 'nsca_task_' + dateKey(new Date()); }
+function getTodayResults() { return JSON.parse(localStorage.getItem(getTodayTaskKey()) || '[]'); }
+
+function buildTaskCatChips() {
+  const cats = ['all', ...Object.keys(CATEGORIES)];
+  const wrap = document.getElementById('task-cat-chips');
+  wrap.innerHTML = '';
+  cats.forEach(cat => {
+    const chip = document.createElement('button');
+    chip.className = 'cat-chip' + (cat === selectedTaskCat ? ' selected' : '');
+    chip.textContent = cat === 'all' ? '🎯 全カテゴリ' : CATEGORIES[cat].icon + ' ' + cat;
+    chip.onclick = () => {
+      selectedTaskCat = cat;
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+    };
+    wrap.appendChild(chip);
+  });
+}
+
+function updateDailyTaskUI() {
+  const results = getTodayResults();
+  const count = results.length;
+  const allDone = count >= TASK_MAX;
+  const card = document.getElementById('task-card');
+  const btn = document.getElementById('btn-task');
+  const history = document.getElementById('task-history');
+  const catSelect = document.getElementById('task-cat-select');
+
+  // 回数ドット
+  const dots = document.getElementById('task-attempts');
+  dots.innerHTML = Array.from({length: TASK_MAX}, (_, i) =>
+    `<div class="attempt-dot${i < count ? ' done' : ''}"></div>`).join('');
+
+  if (allDone) {
+    card.className = 'task-card done';
+    document.getElementById('task-title').textContent = '今日のタスク完了！';
+    document.getElementById('task-sub').textContent = '3回チャレンジ達成！また明日 🎉';
+    catSelect.style.display = 'none';
+    btn.style.display = 'none';
+  } else {
+    card.className = 'task-card';
+    document.getElementById('task-title').textContent = `今日のタスク（${count + 1}回目）`;
+    document.getElementById('task-sub').textContent = `残り${TASK_MAX - count}回 · 5問 · 約3分`;
+    catSelect.style.display = 'block';
+    btn.style.display = 'block';
+    btn.textContent = `${count + 1}回目を始める →`;
+  }
+
+  // 結果履歴
+  if (results.length > 0) {
+    history.style.display = 'flex';
+    history.innerHTML = results.map((r, i) => `
+      <div class="task-hist-item">
+        <div class="h-score">${r.score}/${TASK_QUESTIONS}</div>
+        <div class="h-label">${i + 1}回目 · ${r.time}秒</div>
+      </div>`).join('');
+  } else {
+    history.style.display = 'none';
+  }
+
+  buildTaskCatChips();
+}
+
+function startDailyTask() {
+  const results = getTodayResults();
+  if (results.length >= TASK_MAX) return;
+  isWeakMode = false;
+  currentCat = 'daily';
+  const pool = selectedTaskCat === 'all'
+    ? [...QUESTIONS]
+    : QUESTIONS.filter(q => q.category === selectedTaskCat);
+  currentQuiz = shuffle(pool).slice(0, TASK_QUESTIONS);
+  currentIndex = 0; score = 0; catResults = {};
+  sessionStart = Date.now();
+  taskSecondsLeft = TASK_SECONDS;
+  showScreen('quiz');
+  document.getElementById('quiz-cat-name').textContent =
+    `今日のタスク ${results.length + 1}回目`;
+  document.getElementById('timer-bar-wrap').style.display = 'block';
+  document.getElementById('timer-bar').style.width = '100%';
+  startTaskTimer();
+  renderQuestion();
+}
+
+function startTaskTimer() {
+  clearInterval(taskTimer);
+  taskTimer = setInterval(() => {
+    taskSecondsLeft--;
+    const pct = (taskSecondsLeft / TASK_SECONDS) * 100;
+    const bar = document.getElementById('timer-bar');
+    if (bar) bar.style.width = Math.max(pct, 0) + '%';
+    if (taskSecondsLeft <= 0) {
+      clearInterval(taskTimer);
+      currentIndex = currentQuiz.length;
+      showResult();
+    }
+  }, 1000);
+}
+
+function stopTaskTimer() { clearInterval(taskTimer); taskTimer = null; }
+
+function saveDailyTaskResult(sc, elapsed) {
+  const results = getTodayResults();
+  results.push({ score: sc, time: Math.round(elapsed) });
+  localStorage.setItem(getTodayTaskKey(), JSON.stringify(results));
+}
+
+function init() { renderCategoryList(); updateHomeStats(); updateWeakBtn(); updateWeekChart(); updateDailyTaskUI(); }
+
+function updateHomeStats() {
+  document.getElementById('total-answered').textContent = totalStats.answered;
+  document.getElementById('total-correct').textContent = totalStats.correct;
+  const p = totalStats.answered > 0 ? Math.round(totalStats.correct / totalStats.answered * 100) : '-';
+  document.getElementById('total-pct').textContent = p === '-' ? '-%' : p + '%';
+}
+
+function updateWeakBtn() {
+  const btn = document.getElementById('btn-weak');
+  const cnt = wrongIds.size;
+  btn.disabled = cnt === 0;
+  document.getElementById('weak-count').textContent = cnt > 0 ? `苦手問題 ${cnt}問` : '苦手問題はまだありません';
+}
+
+function renderCategoryList() {
+  const cats = [...new Set(QUESTIONS.map(q => q.category))];
+  const list = document.getElementById('cat-list');
+  list.innerHTML = '';
+  cats.forEach(cat => {
+    const count = QUESTIONS.filter(q => q.category === cat).length;
+    const info = CATEGORIES[cat] || { icon:'📚', sub:'', weight:'' };
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn';
+    btn.innerHTML = `<div class="cat-info"><div class="cat-name">${info.icon} ${cat}</div><div class="cat-sub">${info.sub}</div></div><div class="cat-right"><span style="font-size:11px;color:#718096">${info.weight}</span><span class="cat-count">${count}問</span></div>`;
+    btn.onclick = () => startQuiz(cat);
+    list.appendChild(btn);
+  });
+}
+
+function startWeakQuiz() {
+  if (wrongIds.size === 0) return;
+  isWeakMode = true;
+  currentCat = 'weak';
+  currentQuiz = shuffle(QUESTIONS.filter(q => wrongIds.has(q.id)));
+  currentIndex = 0; score = 0; catResults = {};
+  sessionStart = Date.now();
+  showScreen('quiz');
+  document.getElementById('quiz-cat-name').textContent = '苦手問題モード';
+  renderQuestion();
+}
+
+function startQuiz(cat) {
+  isWeakMode = false;
+  currentCat = cat;
+  currentQuiz = cat === 'all' ? shuffle([...QUESTIONS]) : shuffle(QUESTIONS.filter(q => q.category === cat));
+  currentIndex = 0; score = 0; catResults = {};
+  sessionStart = Date.now();
+  showScreen('quiz');
+  document.getElementById('quiz-cat-name').textContent = cat === 'all' ? '全カテゴリ' : cat;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentIndex >= currentQuiz.length) { showResult(); return; }
+  const q = currentQuiz[currentIndex];
+  answered = false;
+  const pct = (currentIndex / currentQuiz.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-num').textContent = `問 ${currentIndex + 1} / ${currentQuiz.length}`;
+  const badge = document.getElementById('q-badge');
+  badge.textContent = isWeakMode ? '🔴 苦手問題' : q.category;
+  badge.className = 'badge ' + (isWeakMode ? 'badge-red' : 'badge-blue');
+  document.getElementById('q-text').textContent = q.text;
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.textContent = `${['A','B','C','D'][i]}. ${c}`;
+    btn.onclick = () => selectAnswer(i);
+    choicesEl.appendChild(btn);
+  });
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('btn-next').classList.remove('show');
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = currentQuiz[currentIndex];
+  const isCorrect = idx === q.answer;
+  document.querySelectorAll('.choice').forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === q.answer) btn.classList.add('correct');
+    else if (i === idx) btn.classList.add('wrong');
+  });
+  if (isCorrect) {
+    score++;
+    wrongIds.delete(q.id);
+  } else {
+    wrongIds.add(q.id);
+  }
+  saveWrong();
+  if (!catResults[q.category]) catResults[q.category] = { correct:0, total:0 };
+  catResults[q.category].total++;
+  if (isCorrect) catResults[q.category].correct++;
+  totalStats.answered++;
+  if (isCorrect) totalStats.correct++;
+  saveStats();
+  updateHomeStats();
+  document.getElementById('explanation-text').textContent = q.explanation;
+  document.getElementById('explanation').classList.add('show');
+  const btnNext = document.getElementById('btn-next');
+  btnNext.classList.add('show');
+  btnNext.textContent = currentIndex + 1 < currentQuiz.length ? '次の問題 →' : '結果を見る';
+}
+
+function nextQuestion() { currentIndex++; renderQuestion(); }
+
+function showResult() {
+  stopTaskTimer();
+  if (currentCat === 'daily' && getTodayResults().length < TASK_MAX) {
+    const elapsed = sessionStart ? Math.round((Date.now() - sessionStart) / 1000) : TASK_SECONDS;
+    saveDailyTaskResult(score, elapsed);
+  }
+  showScreen('result');
+  updateWeakBtn();
+  const pct = Math.round(score / currentQuiz.length * 100);
+  document.getElementById('res-pct').textContent = pct + '%';
+  let title, sub;
+  if (pct >= 80) { title = '合格圏内！素晴らしい！'; sub = `${currentQuiz.length}問中${score}問正解。`; }
+  else if (pct >= 60) { title = 'あと少し！'; sub = `${currentQuiz.length}問中${score}問正解。苦手分野を復習しましょう。`; }
+  else { title = '要復習'; sub = `${currentQuiz.length}問中${score}問正解。解説をよく読んで再挑戦！`; }
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+  const list = document.getElementById('breakdown-list');
+  list.innerHTML = '';
+  Object.entries(catResults).forEach(([cat, r]) => {
+    const p = Math.round(r.correct / r.total * 100);
+    list.innerHTML += `<div class="breakdown-row"><div class="bd-name">${cat}</div><div class="breakdown-bar"><div class="breakdown-bar-fill" style="width:${p}%"></div></div><div class="bd-pct">${p}%</div></div>`;
+  });
+}
+
+function stopTimer() {
+  stopTaskTimer();
+  if (sessionStart) {
+    addStudyTime((Date.now() - sessionStart) / 60000);
+    sessionStart = null;
+  }
+}
+
+function retryQuiz() {
+  stopTimer();
+  if (currentCat === 'weak') startWeakQuiz();
+  else startQuiz(currentCat);
+}
+function goHome() { stopTimer(); showScreen('home'); updateWeakBtn(); updateWeekChart(); updateDailyTaskUI(); }
+function showScreen(name) {
+  document.getElementById('home').style.display = name === 'home' ? 'block' : 'none';
+  document.getElementById('quiz').style.display = name === 'quiz' ? 'block' : 'none';
+  document.getElementById('result').style.display = name === 'result' ? 'block' : 'none';
+}
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+init();
+</script>
+</body>
+</html>
